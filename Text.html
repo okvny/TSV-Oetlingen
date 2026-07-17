@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trikotkontrolle</title>
+<style>
+body{font-family:Arial,sans-serif;margin:16px;background:#f4f4f4}
+h2{margin-top:22px}
+#top{font-size:22px;font-weight:bold;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.trikot{padding:14px 5px;border-radius:10px;border:1px solid #999;background:white;font-size:18px}
+.trikot.da{background:#38a169;color:white}
+.reset{margin-top:20px;padding:12px 18px;font-size:16px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="top"></div>
+
+<h2>🔵 Blaue Trikots</h2>
+<div id="blau" class="grid"></div>
+
+<h2>⚪ Weiße Trikots</h2>
+<div id="weiss" class="grid"></div>
+
+<h3>Fehlende Trikots</h3>
+<div id="fehlend"></div>
+
+<button class="reset" onclick="resetAll()">Alle zurücksetzen</button>
+
+<script>
+let daten=JSON.parse(localStorage.getItem("trikotliste"))||{
+ blau:Array(30).fill(false),
+ weiss:Array(30).fill(false)
+};
+
+function speichern(){
+ localStorage.setItem("trikotliste",JSON.stringify(daten));
+ anzeigen();
+}
+
+function zeichnen(farbe,id){
+ let feld=document.getElementById(id);
+ feld.innerHTML="";
+ daten[farbe].forEach((wert,i)=>{
+  let b=document.createElement("button");
+  b.className="trikot"+(wert?" da":"");
+  b.textContent=i+1;
+  b.onclick=()=>{daten[farbe][i]=!daten[farbe][i];speichern()};
+  feld.appendChild(b);
