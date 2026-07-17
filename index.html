@@ -29,22 +29,66 @@ h2{margin-top:22px}
 <button class="reset" onclick="resetAll()">Alle zurücksetzen</button>
 
 <script>
-let daten=JSON.parse(localStorage.getItem("trikotliste"))||{
- blau:Array(30).fill(false),
- weiss:Array(30).fill(false)
+let daten = JSON.parse(localStorage.getItem("trikotliste")) || {
+  blau: Array(30).fill(false),
+  weiss: Array(30).fill(false)
 };
 
-function speichern(){
- localStorage.setItem("trikotliste",JSON.stringify(daten));
- anzeigen();
+function speichern() {
+  localStorage.setItem("trikotliste", JSON.stringify(daten));
+  anzeigen();
 }
 
-function zeichnen(farbe,id){
- let feld=document.getElementById(id);
- feld.innerHTML="";
- daten[farbe].forEach((wert,i)=>{
-  let b=document.createElement("button");
-  b.className="trikot"+(wert?" da":"");
-  b.textContent=i+1;
-  b.onclick=()=>{daten[farbe][i]=!daten[farbe][i];speichern()};
-  feld.appendChild(b);
+function zeichnen(farbe, id) {
+  let feld = document.getElementById(id);
+  feld.innerHTML = "";
+
+  daten[farbe].forEach((wert, i) => {
+    let b = document.createElement("button");
+    b.className = "trikot" + (wert ? " da" : "");
+    b.textContent = i + 1;
+
+    b.onclick = () => {
+      daten[farbe][i] = !daten[farbe][i];
+      speichern();
+    };
+
+    feld.appendChild(b);
+  });
+}
+
+function anzeigen() {
+  zeichnen("blau", "blau");
+  zeichnen("weiss", "weiss");
+
+  let b = daten.blau.filter(Boolean).length;
+  let w = daten.weiss.filter(Boolean).length;
+
+  document.getElementById("top").textContent =
+    `Gesamt: ${b+w}/60 | Blau: ${b}/30 | Weiß: ${w}/30`;
+
+  let fb = [];
+  let fw = [];
+
+  daten.blau.forEach((x,i)=>{
+    if(!x) fb.push(i+1);
+  });
+
+  daten.weiss.forEach((x,i)=>{
+    if(!x) fw.push(i+1);
+  });
+
+  document.getElementById("fehlend").innerHTML =
+    `🔵 ${fb.join(", ") || "-"}<br>⚪ ${fw.join(", ") || "-"}`;
+}
+
+function resetAll() {
+  daten = {
+    blau: Array(30).fill(false),
+    weiss: Array(30).fill(false)
+  };
+  speichern();
+}
+
+anzeigen();
+</script>
